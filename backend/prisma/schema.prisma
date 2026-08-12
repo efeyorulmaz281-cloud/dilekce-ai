@@ -1,0 +1,34 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                   String     @id @default(uuid())
+  email                String     @unique
+  passwordHash         String
+  fullName             String
+  phone                String?
+  credits              Int        @default(3) // Kayıtta 3 hediye kredi
+  subscriptionEndDate  DateTime?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  petitions            Petition[]
+}
+
+model Petition {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  caseType         String   // Boşanma, İş, İcra, Kira vb.
+  inputs           String   // JSON string of user inputs
+  generatedContent String   // Pure text/markdown petition content
+  status           String   @default("COMPLETED")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
